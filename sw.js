@@ -1,6 +1,6 @@
-const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio3-gallery'
-const assets=['index.html','triada.svg','icon32.png','manifest.webmanifest','icon180.png','icon192.png','icon512.png'].map(path=>new URL(path,self.registration.scope).href)
-self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets))))
+const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio4-studio'
+const assets=['index.html','studio.js','studio.css','triada.svg','icon32.png','manifest.webmanifest','icon180.png','icon192.png','icon512.png'].map(path=>new URL(path,self.registration.scope).href)
+self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const name of await caches.keys()) if(name.startsWith(prefix)&&name!==key) await caches.delete(name)
  await clients.claim()
