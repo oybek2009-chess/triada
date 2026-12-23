@@ -6,7 +6,6 @@ on:
 permissions:
   contents: write
   pages: write
-  id-token: write
 concurrency:
   group: triada-sync
   cancel-in-progress: false
@@ -14,14 +13,13 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: site
-      - run: python3 -m pip install --disable-pip-version-check Pillow
+      - run: python3 -m pip install --disable-pip-version-check Pillow beautifulsoup4
       - run: python3 sync.py site
       - id: update
         working-directory: site
@@ -32,10 +30,8 @@ jobs:
             git push origin HEAD:gh-pages
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.update.outputs.changed == 'true'
-        with:
-          path: site
-      - uses: actions/deploy-pages@v4
-        if: steps.update.outputs.changed == 'true'
+      - name: Rebuild GitHub Pages
+        if: steps.update.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
