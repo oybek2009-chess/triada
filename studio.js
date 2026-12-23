@@ -609,7 +609,9 @@ function cart(preserve=false){
 function detail(i,frame=0,back=null){
  if(!isItem(i))return
  returnPanel=back
- seen=[i,...seen.filter(n=>n!==i)].slice(0,8);historyView()
+ if(!document.documentElement.classList.contains('noHistory')){
+  seen=[i,...seen.filter(n=>n!==i)].slice(0,8);historyView()
+ }
  show(items[i][0],`<div class="spread"><button class="zoom" aria-label="Rasmni kattalashtirish" onclick="this.classList.toggle('big');this.firstChild.style.transformOrigin=event.detail?event.offsetX+'px '+event.offsetY+'px':'center'"><img src="${cover(i)}" alt="${items[i][0]}"></button>
  <div><div class="sku">${code(i)} / ${tr(cats[items[i][3]])}</div>
  <h3 class="offerPrice">${money(items[i][1])}${examplePrice(i)}${saleBadge(i)}</h3>${promotionInfo(i)}

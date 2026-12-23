@@ -401,6 +401,15 @@ article .cta{padding:11px 12px;gap:6px;font-size:13px}.film button{width:44px}.f
 }
 #prefs{width:34px;height:38px}
 @media(max-width:410px){header #theme{display:none}}
+html.mono #grid .frame img,html.mono #hero{filter:grayscale(1)}
+html.mono #grid .product:hover img{filter:none}
+html.large #grid .product h3{font-size:clamp(16px,1.6vw,23px)}
+html.large #grid .product .meta{font-size:11px;flex-wrap:wrap}
+html.large .chip{font-size:15px}
+html.hidePrices #grid .cost,html.hidePrices #price,html.hidePrices #suggestions b{visibility:hidden}
+.prefList .clearSeen{padding:14px 0;text-decoration:underline;font-weight:650}
+.prefList .clearSeen:disabled{opacity:.55;text-decoration:none}
+.prefList input:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .prefList label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid var(--edge);font-weight:650}
 .prefList select{width:124px;flex:none}
 .prefList input{appearance:none;width:48px;height:26px;flex:none;border:1px solid var(--fg);cursor:pointer;padding:3px;margin:0}
@@ -618,9 +627,9 @@ document.addEventListener('visibilitychange',()=>{lastTick=performance.now()})
 function tick(now){
  const dt=Math.min(150,now-lastTick);lastTick=now
  if(!paused&&!document.hidden&&visibleBanner&&!overBanner&&!modal.open&&!banner.querySelector(':focus-visible')){
- elapsed+=dt;page.parentElement.style.setProperty('--mobileFill',Math.min(1,elapsed/6000))
- if(elapsed>=6000)slide(1)
- page.style.setProperty('--fill',Math.min(1,elapsed/6000))
+ elapsed+=dt;page.parentElement.style.setProperty('--mobileFill',Math.min(1,elapsed/bannerInterval))
+ if(elapsed>=bannerInterval)slide(1)
+ page.style.setProperty('--fill',Math.min(1,elapsed/bannerInterval))
  }
  requestAnimationFrame(tick)
 }
@@ -680,7 +689,24 @@ function info(){
  <div class="aboutLinks">${link('tripppa',channel)}${link('otzivtriada',reviews)}</div>
  ${link('Ya_ne_kaneki',contact,'cta')}</div>`)
 }
+let bannerInterval=6000
+const options=['mono','large','hidePrices','noHistory']
+function changePref(key,value){
+ if(key==='speed'){
+  bannerInterval=[3000,6000,10000,15000].includes(+value)?+value:6000
+  elapsed=0
+ }else document.documentElement.classList.toggle(key,value)
+ try{localStorage.setItem('triada:'+key,JSON.stringify(value))}catch{}
+}
+for(const key of [...options,'speed']){
+ try{const value=localStorage.getItem('triada:'+key);if(value!==null)changePref(key,JSON.parse(value))}catch{}
+}
 function preferences(){
+ const [speed,mono,large,hide,privateMode,clear]={
+ ru:['Смена баннера','Чёрно-белые обложки','Крупный текст каталога','Скрыть цены в каталоге','Не сохранять просмотры','Очистить историю просмотров'],
+ uz:['Banner oralig‘i','Oq-qora muqovalar','Katalogda yirik matn','Katalogda narxlarni yashirish','Ko‘rish tarixini saqlamaslik','Ko‘rish tarixini tozalash'],
+ en:['Slide interval','Monochrome covers','Larger catalog text','Hide catalog prices','Pause viewing history','Clear viewing history']
+ }[lang]
  const [language,dark,dense,auto,done]={
  ru:['Язык','Тёмная тема','Компактный каталог','Автосмена баннеров','Готово'],
  uz:['Til','Qorong‘i mavzu','Ixcham katalog','Bannerlarni avtomatik almashtirish','Tayyor'],
@@ -693,6 +719,9 @@ function preferences(){
  ${toggle(dark,document.documentElement.classList.contains('night'),'setTheme(this.checked)')}
  ${toggle(dense,grid.classList.contains('dense'),'layoutView(this.checked)')}
  ${toggle(auto,!paused,'playButton.click()')}
+ <label>${speed}<select id="interval" onchange="changePref('speed',this.value)">${[3,6,10,15].map(n=>`<option value="${n*1000}" ${bannerInterval===n*1000?'selected':''}>${n} ${lang==='ru'?'сек':lang==='uz'?'soniya':'sec'}</option>`).join('')}</select></label>
+ ${options.map((key,i)=>toggle([mono,large,hide,privateMode][i],document.documentElement.classList.contains(key),`changePref('${key}',this.checked)`)).join('')}
+ <button class="clearSeen" ${seen.length?'':'disabled'} onclick="seen=[];historyView();this.disabled=true;this.lastElementChild.textContent='0'">${clear} · <span>${seen.length}</span></button>
  <button class="cta" onclick="modal.close()">${done}</button></div>`)
 }
 function aboutRoute(){if(location.hash==='#about')info();if(location.hash==='#settings')preferences()}
@@ -767,7 +796,7 @@ function related(i){
  return items.map((x,n)=>n).filter(n=>n!==i&&items[n][3]===items[i][3]).sort((a,b)=>Math.abs(items[a][1]-items[i][1])-Math.abs(items[b][1]-items[i][1])).slice(0,4).map(n=>`<button title="${items[n][0]}" onclick="detail(${n},0,returnPanel)"><img src="${cover(n)}" alt="${items[n][0]}"></button>`).join('')
 }
 </script>
-<script src="./studio.js?v=13"></script>
+<script src="./studio.js?v=14"></script>
 <script>
 let touchX
 hero.parentElement.addEventListener('touchstart',e=>touchX=e.touches[0].clientX)
