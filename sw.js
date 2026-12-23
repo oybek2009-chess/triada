@@ -1,4 +1,4 @@
-const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio1-emblem'
+const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio2-contact'
 const assets=['index.html','triada.svg','icon32.png','manifest.webmanifest','icon180.png','icon192.png','icon512.png'].map(path=>new URL(path,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
