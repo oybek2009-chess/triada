@@ -150,6 +150,7 @@ const sampleItem=i=>/худи|hoodie|hudi/i.test(items[i][0])
 let previewRate=new URLSearchParams(location.search).get('preview')==='sale'?30:0
 let saleOnly=!!previewRate||location.hash==='#sale'
 function saleBadge(i){
+ if(Date.now()-arrivalDates.get(postId(i))*1000<7*86400000)return '<span class="saleMark">NEW</span>'
  if(previewRate&&sampleItem(i))return `<span class="saleMark">${tr('Namuna')} −${previewRate}%</span>`
  return onSale(i)?`<span class="saleMark">${icon('tag')}${tr('Chegirma')}</span>`:''
 }
@@ -224,7 +225,7 @@ const alphabet=Object.fromEntries(Array.from('абвгдеёжзийклмноп
 function normalize(value){
  return value.toLowerCase().replace(/[а-яёқғўҳ]/g,c=>alphabet[c]).replace(/['’‘ʻʼ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 }
-const keywords=['','longsliv longsleeve long sleeve','hoodie hudi худи свитер sweater','jacket coat kurtka palto jaket','t shirt futbolka tee','shoes sneakers krossovka krossovki кроссовки poyabzal','pants jinsi брюки shim','accessory aksessuar','shirt dress koylak','']
+const keywords=['','longsliv longsleeve long sleeve','hoodie hudi худи свитер sweater','jacket coat kurtka palto jaket','t shirt futbolka tee','shoes sneakers krossovka krossovki кроссовки poyabzal','pants jinsi брюки shim','accessory aksessuar','shirt dress koylak','','shorts шорты shorti']
 const aka=[['nike','найк','nayk'],['adidas','адидас'],['chrome hearts','хром хартс','xrom harts'],['air force','форсы'],['jeans','джинсы','jinsi'],['sunglasses','очки','kozoynak'],['watch','часы','soat'],['shorts','шорты','shortik'],['bags','сумка','сумки','sumka'],['кепка','кепки','cap','kepka'],['puma','пума'],['gucci','гуччи'],['new balance','нью баланс']].map(x=>x.map(normalize))
 const lookup=items.map(([name,price,id,c],i)=>{
  const primary=normalize(name)
@@ -252,7 +253,7 @@ function findItems(){
   }
   hits.push({i,rank,p})
  })
- return hits.sort((a,b)=>dir*(a.p-b.p)||b.rank-a.rank||a.i-b.i).map(hit=>hit.i)
+ return hits.sort((a,b)=>dir*(a.p-b.p)||b.rank-a.rank||(arrivalDates.get(postId(b.i))||0)-(arrivalDates.get(postId(a.i))||0)||a.i-b.i).map(hit=>hit.i)
 }
 let recentSearch=readLocal('queries',[]),matches=[],highlight=-1
 if(!Array.isArray(recentSearch))recentSearch=[]
@@ -421,7 +422,7 @@ function slotFor(i){
  const [name,,,c]=items[i]||[]
  if(/^Джинсовка/i.test(name))return 0
  if(/^Штаны/i.test(name))return 1
- return [1,2,3,4,8].includes(c)?0:c===6?1:c===5?2:-1
+ return [1,2,3,4,8].includes(c)?0:[6,10].includes(c)?1:c===5?2:-1
 }
 const rails=[0,1,2].map(k=>items.map((_,i)=>i).filter(i=>slotFor(i)===k))
 const slots=['Ustki kiyim','Pastki kiyim','Poyabzal']
