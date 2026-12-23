@@ -1,5 +1,5 @@
-const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio1'
-const assets=['index.html','manifest.webmanifest','icon180.png','icon192.png','icon512.png'].map(path=>new URL(path,self.registration.scope).href)
+const prefix='triada:'+self.registration.scope+':', key=prefix+'portfolio1-emblem'
+const assets=['index.html','triada.svg','icon32.png','manifest.webmanifest','icon180.png','icon192.png','icon512.png'].map(path=>new URL(path,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(assets))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const name of await caches.keys()) if(name.startsWith(prefix)&&name!==key) await caches.delete(name)
