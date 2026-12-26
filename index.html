@@ -749,7 +749,7 @@ function album(i){
  if(id==='948')return [more[1],pic(i),more[0]]
  return [pic(i),...itemsByPost[id].filter(j=>j!==i).map(pic),...more]
 }
-const arrivals=[[4210, "Куртка Burberry в наличий Состояние 10/10 Размер L", 449000, 3, 4, 1798091468], [4221, "Champion Худи", 179000, 2, 2, 1798193646], [4225, "Swag шапка", 49000, 7, 2, 1798207564], [4227, "Nike elite сумки", 159000, 7, 4, 1798222183]]
+const arrivals=[[4210, "Куртка Burberry в наличий Состояние 10/10 Размер L", 449000, 3, 4, 1798091468], [4221, "Champion Худи", 179000, 2, 2, 1798193646], [4225, "Swag шапка", 49000, 7, 2, 1798207564], [4227, "Nike elite сумки", 159000, 7, 4, 1798222183], [4232, "Куртка", 199000, 3, 2, 1798266095]]
 cats.push('Shortilar')
 translations.Shortilar=['Shortilar','Шорты','Shorts']
 for(const item of items)if(item[3]===6&&/шорт|shorts/i.test(item[0]))item[3]=10
